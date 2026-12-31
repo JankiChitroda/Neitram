@@ -63,15 +63,21 @@ def init_db():
     with get_db() as conn:
         conn.execute('''CREATE TABLE IF NOT EXISTS complaints
             (id INTEGER PRIMARY KEY AUTOINCREMENT,
+             ref_id TEXT UNIQUE,
              text TEXT,
              category TEXT,
              priority TEXT DEFAULT 'Medium',
-             status TEXT DEFAULT 'Pending')''')
+             status TEXT DEFAULT 'Pending',
+             created_at TEXT)''')
 
-        # Safely add priority column if database.db already existed without it
+        # Safely add missing columns if database.db already existed
         cols = [row[1] for row in conn.execute("PRAGMA table_info(complaints)").fetchall()]
         if 'priority' not in cols:
             conn.execute("ALTER TABLE complaints ADD COLUMN priority TEXT DEFAULT 'Medium'")
+        if 'ref_id' not in cols:
+            conn.execute("ALTER TABLE complaints ADD COLUMN ref_id TEXT")
+        if 'created_at' not in cols:
+            conn.execute("ALTER TABLE complaints ADD COLUMN created_at TEXT")
 
         conn.execute('''CREATE TABLE IF NOT EXISTS users
             (id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,6 +87,15 @@ def init_db():
         conn.commit()
 
 init_db()
+
+def generate_unique_ref_id():
+    year_short = datetime.now().strftime("%y")
+    with get_db() as conn:
+        while True:
+            ref_id = f"IND-{year_short}-{random.randint(1000, 9999)}"
+            exists = conn.execute("SELECT 1 FROM complaints WHERE ref_id = ?", (ref_id,)).fetchone()
+            if not exists:
+                return ref_id
 
 # --- EMAIL OTP HELPER ---
 def send_email_otp(receiver_email, otp):
@@ -253,9 +268,7 @@ def process_text():
     if not user_input:
         return redirect(url_for('complaint_text'))
 
-    year_short = datetime.now().strftime("%y")
-    random_num = random.randint(1000, 9999)
-    unique_id = f"IND-{year_short}-{random_num}"
+    unique_id = generate_unique_ref_id()
 
     original_text = user_input
     translated_text = user_input
@@ -323,7 +336,6 @@ def process_voice():
     raw_path = os.path.join(app.config['UPLOAD_FOLDER'], "raw_audio.webm")
     audio_file.save(raw_path)
 
-    # Read audio bytes
     with open(raw_path, "rb") as f:
         audio_bytes = f.read()
 
@@ -391,9 +403,10 @@ def uploaded_file(filename):
 
 @app.route('/complaint-summary')
 def complaint_summary():
-    year_short = datetime.now().strftime("%y")
-    random_num = random.randint(1000, 9999)
-    generated_id = f"IND-{year_short}-{random_num}"
+    # Keep the ID passed from /process-text if present; otherwise generate a unique one
+    generated_id = (request.args.get('complaint_id') or '').strip().lstrip('#').upper()
+    if not generated_id:
+        generated_id = generate_unique_ref_id()
 
     text = request.args.get('text', 'No text provided')
     original = request.args.get('original', 'Regional text captured-Hindi(IN)')
@@ -402,7 +415,6 @@ def complaint_summary():
     if priority not in {'Emergency', 'High', 'Medium', 'Low'}:
         priority = 'Medium'
 
-    # Use Gemini's category if provided; otherwise fall back to local ML model
     if not category:
         category = "General"
         if model and vectorizer and text and text != 'No text provided':
@@ -420,11 +432,13 @@ def complaint_summary():
 @app.route('/submit-complaint', methods=['POST'])
 def submit_complaint():
     user_text = (request.form.get('final_text') or '').strip()
-
     if not user_text:
         return "Error: No text provided", 400
 
-    # Use Gemini's category & priority from the summary form; fallback to ML model if missing
+    ref_id = (request.form.get('complaint_id') or '').strip().lstrip('#').upper()
+    if not ref_id:
+        ref_id = generate_unique_ref_id()
+
     category_prediction = (request.form.get('category') or '').strip()
     if not category_prediction:
         category_prediction = "General"
@@ -436,18 +450,24 @@ def submit_complaint():
     if priority not in {'Emergency', 'High', 'Medium', 'Low'}:
         priority = 'Medium'
 
+    now_str = datetime.now().strftime("%b %d, %Y - %I:%M %p")
+
     with get_db() as conn:
+        if conn.execute("SELECT 1 FROM complaints WHERE ref_id = ?", (ref_id,)).fetchone():
+            ref_id = generate_unique_ref_id()
+
         conn.execute(
-            "INSERT INTO complaints (text, category, priority, status) VALUES (?, ?, ?, 'Pending')",
-            (user_text, category_prediction, priority)
+            "INSERT INTO complaints (ref_id, text, category, priority, status, created_at) VALUES (?, ?, ?, ?, 'Pending', ?)",
+            (ref_id, user_text, category_prediction, priority, now_str)
         )
         conn.commit()
 
     print("--- NEW COMPLAINT SUBMITTED ---")
+    print(f"Ref ID: #{ref_id}")
     print(f"Text: {user_text}")
     print(f"Department: {category_prediction} | Priority: {priority}")
 
-    return redirect(url_for('success', category=category_prediction, priority=priority))
+    return redirect(url_for('success', category=category_prediction, priority=priority, complaint_id=ref_id))
 
 
 # --- INFO & TRACKING ROUTES ---
@@ -456,11 +476,34 @@ def submit_complaint():
 def success():
     category = request.args.get('category', 'General')
     priority = request.args.get('priority', 'Standard')
-    return render_template('success.html', department=category, priority=priority)
+    complaint_id = request.args.get('complaint_id', '')
+    return render_template('success.html', department=category, priority=priority, complaint_id=complaint_id)
+
 
 @app.route('/track-complaint')
 def track_complaint():
-    return render_template('track_complaint.html')
+    raw_id = (request.args.get('complaint_id') or '').strip()
+    clean_id = raw_id.lstrip('#').upper()
+
+    if not clean_id:
+        return render_template('track_complaint.html', complaint=None, query='', error=None)
+
+    with get_db() as conn:
+        complaint = conn.execute(
+            "SELECT * FROM complaints WHERE UPPER(ref_id) = ?",
+            (clean_id,)
+        ).fetchone()
+
+    if not complaint:
+        return render_template(
+            'track_complaint.html',
+            complaint=None,
+            query=clean_id,
+            error=f'No complaint found with reference ID #{clean_id}. Please check and try again.'
+        )
+
+    return render_template('track_complaint.html', complaint=complaint, query=clean_id, error=None)
+
 
 @app.route('/contact')
 def contact():

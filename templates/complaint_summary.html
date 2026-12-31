@@ -95,6 +95,7 @@
 <div class="flex flex-1 justify-center py-8 px-4 md:px-8 lg:px-12">
 <div class="flex w-full max-w-[1100px] flex-col gap-8">
 <form action="{{ url_for('submit_complaint') }}" method="POST" class="flex flex-col gap-8">
+<input type="hidden" name="complaint_id" value="{{ complaint_id }}">
 <input type="hidden" name="category" value="{{ category if category else 'General' }}">
 <input type="hidden" name="priority" value="{{ priority if priority else 'Medium' }}">
 <div class="flex flex-col gap-3">

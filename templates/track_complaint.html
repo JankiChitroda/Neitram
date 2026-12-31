@@ -12,18 +12,18 @@
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#2563EB", // Blue-600
-                        "primary-hover": "#1d4ed8", // Blue-700
-                        "background-light": "#f0f4f8", // Cool blue-tinted grey
-                        "background-dark": "#0f172a", // Dark slate blue
+                        "primary": "#2563EB",
+                        "primary-hover": "#1d4ed8",
+                        "background-light": "#f0f4f8",
+                        "background-dark": "#0f172a",
                         "surface-light": "#ffffff",
-                        "surface-dark": "#1e293b", // Slate-800
-                        "text-main-light": "#1e293b", // Slate-800
-                        "text-main-dark": "#e2e8f0", // Slate-200
-                        "text-secondary-light": "#64748b", // Slate-500
-                        "text-secondary-dark": "#94a3b8", // Slate-400
-                        "border-light": "#cbd5e1", // Slate-300
-                        "border-dark": "#334155" // Slate-700
+                        "surface-dark": "#1e293b",
+                        "text-main-light": "#1e293b",
+                        "text-main-dark": "#e2e8f0",
+                        "text-secondary-light": "#64748b",
+                        "text-secondary-dark": "#94a3b8",
+                        "border-light": "#cbd5e1",
+                        "border-dark": "#334155"
                     },
                     fontFamily: {
                         "display": ["Public Sans", "sans-serif"]
@@ -56,7 +56,7 @@
     </style>
 </head>
 <body class="bg-background-light dark:bg-background-dark font-display text-text-main-light dark:text-text-main-dark min-h-screen flex flex-col">
-<header class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-border-light dark:border-border-dark px-10 py-3 bg-surface-light dark:bg-surface-dark shadow-sm">
+<header class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-border-light dark:border-border-dark px-6 md:px-10 py-3 bg-surface-light dark:bg-surface-dark shadow-sm">
 <div class="flex items-center gap-3">
 <div class="size-10 flex items-center justify-center shrink-0">
 <svg class="w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
@@ -76,17 +76,17 @@
 </g>
 </svg>
 </div>
-<h2 class="text-text-main-light dark:text-text-main-dark text-xl font-bold leading-tight tracking-[-0.015em] text-primary">नैत्रम्</h2>
+<h2 class="text-xl font-bold leading-tight tracking-[-0.015em] text-primary">नैत्रम्</h2>
 </div>
 <div class="flex flex-1 justify-end gap-8">
 <nav class="hidden md:flex items-center gap-9">
-<a class="text-text-main-light dark:text-text-main-dark hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Dashboard</a>
-<a class="text-primary text-sm font-bold leading-normal" href="#">My Complaints</a>
-<a class="text-text-main-light dark:text-text-main-dark hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Departments</a>
-<a class="text-text-main-light dark:text-text-main-dark hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Help</a>
+<a class="text-text-main-light dark:text-text-main-dark hover:text-primary transition-colors text-sm font-medium leading-normal" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="text-primary text-sm font-bold leading-normal" href="{{ url_for('track_complaint') }}">My Complaints</a>
+<a class="text-text-main-light dark:text-text-main-dark hover:text-primary transition-colors text-sm font-medium leading-normal" href="{{ url_for('services') }}">Departments</a>
+<a class="text-text-main-light dark:text-text-main-dark hover:text-primary transition-colors text-sm font-medium leading-normal" href="{{ url_for('contact') }}">Help</a>
 </nav>
 <div class="flex items-center gap-3">
-<button class="relative p-2 rounded-full hover:bg-blue-50 dark:hover:bg-slate-800 text-text-main-light dark:text-text-main-dark transition-colors">
+<button type="button" class="relative p-2 rounded-full hover:bg-blue-50 dark:hover:bg-slate-800 text-text-main-light dark:text-text-main-dark transition-colors">
 <span class="material-symbols-outlined">notifications</span>
 <span class="absolute top-1 right-2 size-2 bg-red-500 rounded-full"></span>
 </button>
@@ -94,74 +94,108 @@
 </div>
 </div>
 </header>
-<main class="flex-1 flex flex-col items-center py-8 px-4 sm:px-8 lg:px-40">
+
+<main class="flex-1 flex flex-col items-center py-8 px-4 sm:px-8 lg:px-20">
 <div class="w-full max-w-6xl flex flex-col gap-6">
+
+<!-- Live Search Form -->
+<form action="{{ url_for('track_complaint') }}" method="GET" class="flex flex-col sm:flex-row gap-3 bg-surface-light dark:bg-surface-dark p-4 rounded-xl border border-border-light dark:border-border-dark shadow-sm">
+    <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+        <input
+            type="text"
+            name="complaint_id"
+            value="{{ query or '' }}"
+            required
+            placeholder="Enter Complaint ID (e.g. IND-26-6607)"
+            class="w-full h-11 pl-10 pr-4 rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-slate-800 text-sm text-text-main-light dark:text-text-main-dark focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+        />
+    </div>
+    <button type="submit" class="h-11 px-6 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-bold transition-colors shrink-0">
+        Track Status
+    </button>
+</form>
+
+{% if error %}
+<div class="rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-8 text-center">
+    <span class="material-symbols-outlined text-4xl text-red-500 mb-2">search_off</span>
+    <h2 class="text-lg font-bold text-red-700 dark:text-red-300">{{ error }}</h2>
+    <a href="{{ url_for('dashboard') }}" class="inline-flex items-center gap-1 mt-4 text-sm font-bold text-primary hover:underline">
+        <span class="material-symbols-outlined text-base">arrow_back</span>
+        Back to Dashboard
+    </a>
+</div>
+
+{% elif complaint %}
+{% set st = complaint['status'] or 'Pending' %}
+{% set p = (complaint['priority'] or 'Medium') | lower %}
+{% set dept = complaint['category'] or 'General' %}
+
 <nav aria-label="Breadcrumb" class="flex flex-wrap gap-2 text-sm">
-<a class="text-text-secondary-light dark:text-text-secondary-dark hover:text-primary transition-colors font-medium" href="#">Home</a>
+<a class="text-text-secondary-light dark:text-text-secondary-dark hover:text-primary transition-colors font-medium" href="{{ url_for('dashboard') }}">Home</a>
 <span class="text-text-secondary-light dark:text-text-secondary-dark font-medium">/</span>
-<a class="text-text-secondary-light dark:text-text-secondary-dark hover:text-primary transition-colors font-medium" href="#">My Complaints</a>
+<a class="text-text-secondary-light dark:text-text-secondary-dark hover:text-primary transition-colors font-medium" href="{{ url_for('track_complaint') }}">My Complaints</a>
 <span class="text-text-secondary-light dark:text-text-secondary-dark font-medium">/</span>
-<span aria-current="page" class="text-text-main-light dark:text-text-main-dark font-medium">Complaint #2023-IND-8921</span>
+<span aria-current="page" class="text-text-main-light dark:text-text-main-dark font-medium">Complaint #{{ complaint['ref_id'] }}</span>
 </nav>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 <div class="lg:col-span-2 flex flex-col gap-6">
+
+<!-- Header Summary Card -->
 <section class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark flex flex-col gap-4">
 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 <div>
-<div class="flex items-center gap-2 mb-1">
-<span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded border border-blue-200">IN REVIEW</span>
-<span class="text-text-secondary-light dark:text-text-secondary-dark text-xs font-medium">October 10, 2023</span>
+<div class="flex flex-wrap items-center gap-2 mb-1">
+{% if st == 'Completed' %}
+<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded border border-emerald-200 uppercase">RESOLVED</span>
+{% elif st == 'Accepted' %}
+<span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded border border-blue-200 uppercase">ACCEPTED / IN PROGRESS</span>
+{% elif st == 'Denied' %}
+<span class="bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-0.5 rounded border border-rose-200 uppercase">DENIED</span>
+{% else %}
+<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded border border-amber-200 uppercase">PENDING REVIEW</span>
+{% endif %}
+<span class="text-text-secondary-light dark:text-text-secondary-dark text-xs font-medium">{{ complaint['created_at'] or 'Recently Submitted' }}</span>
 </div>
-<h1 class="text-2xl sm:text-3xl font-black text-text-main-light dark:text-text-main-dark tracking-tight">Complaint #2026-IND-8921</h1>
+<h1 class="text-2xl sm:text-3xl font-black text-text-main-light dark:text-text-main-dark tracking-tight">Complaint #{{ complaint['ref_id'] }}</h1>
 </div>
-<div class="flex gap-2">
-</div>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-border-light dark:border-border-dark">
 <div>
+{% if p == 'emergency' %}
+<span class="inline-flex items-center gap-1 rounded-full bg-red-100 dark:bg-red-900/30 px-3 py-1 text-red-700 dark:text-red-300 text-xs font-bold border border-red-200 uppercase">
+<span class="material-symbols-outlined text-sm">warning</span> Emergency
+</span>
+{% elif p == 'high' %}
+<span class="inline-flex items-center gap-1 rounded-full bg-orange-50 dark:bg-orange-900/20 px-3 py-1 text-orange-700 dark:text-orange-400 text-xs font-bold border border-orange-200 uppercase">
+<span class="material-symbols-outlined text-sm">priority_high</span> High
+</span>
+{% elif p == 'medium' %}
+<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-900/20 px-3 py-1 text-amber-700 dark:text-amber-400 text-xs font-bold border border-amber-200 uppercase">
+<span class="material-symbols-outlined text-sm">schedule</span> Medium
+</span>
+{% else %}
+<span class="inline-flex items-center gap-1 rounded-full bg-green-50 dark:bg-green-900/20 px-3 py-1 text-green-700 dark:text-green-400 text-xs font-bold border border-green-200 uppercase">
+<span class="material-symbols-outlined text-sm">check_circle</span> Low
+</span>
+{% endif %}
 </div>
-<div>
 </div>
-<div>
-<div class="flex items-center gap-1 mt-1">
-</div>
-</div>
+<div class="pt-4 border-t border-border-light dark:border-border-dark">
+<p class="text-xs font-bold text-text-secondary-light dark:text-text-secondary-dark uppercase tracking-wider mb-1">Grievance Details</p>
+<p class="text-base text-text-main-light dark:text-text-main-dark leading-relaxed">{{ complaint['text'] }}</p>
 </div>
 </section>
-<section class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark">
-<div class="flex items-center justify-between mb-4">
-<h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark flex items-center gap-2">
-<span class="material-symbols-outlined text-primary">graphic_eq</span>
-                            Original Voice Complaint
-                        </h3>
-</div>
-<div class="bg-blue-50 dark:bg-slate-800 rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-center">
-<div class="bg-center bg-no-repeat bg-cover rounded-lg size-16 shrink-0 relative group cursor-pointer" data-alt="Sound wave visualization abstract background" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDdu_3cDCKIH9aAr_MmsqsZDRPzSXJQMHw85yaoTMbgDg8opePsLgPDsz3BpV79fOnQFL5DfXDS82zQ0zXMEYvD9EqVrPdjs3j44Lhnkm4VuUSu5wTj-nvvu5zrPVkGYRexCxI7uEsfU2h57zRL4h1K47auKqs-ZEO0wrAN5_tkDzgN2Y88rmu9BzFqnHKcduQs2aLGGVM_t0famYirYgLrH7G_am-D9H2ksZXSyD21aaWAdoQ8Q2N_d-qzGRclkK-4BeZ1LoysVFg");'>
-<div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors rounded-lg flex items-center justify-center">
-<span class="material-symbols-outlined text-white text-3xl">play_circle</span>
-</div>
-</div>
-<div class="flex-1 w-full flex flex-col justify-center">
-<div class="flex justify-between text-xs font-medium text-text-secondary-light dark:text-text-secondary-dark mb-2">
-<span>0:14</span>
-<span>0:45</span>
-</div>
-<div class="relative w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full cursor-pointer overflow-hidden">
-<div class="absolute top-0 left-0 h-full w-[30%] bg-primary rounded-full"></div>
-</div>
-</div>
-<button class="shrink-0 p-2 rounded-full hover:bg-blue-200 dark:hover:bg-slate-700 transition-colors">
-<span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark">volume_up</span>
-</button>
-<button class="shrink-0 p-2 rounded-full hover:bg-blue-200 dark:hover:bg-slate-700 transition-colors">
-</button>
-</div>
-</section>
+
+<!-- Live Status Timeline -->
 <section class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark">
 <h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark mb-6">Status Timeline</h3>
+{% set bar_width = '100%' if st in ['Completed', 'Denied'] else ('66%' if st == 'Accepted' else '33%') %}
+{% set bar_color = 'bg-rose-500' if st == 'Denied' else ('bg-emerald-500' if st == 'Completed' else 'bg-primary') %}
+
+<!-- Desktop Timeline -->
 <div class="hidden sm:flex items-start justify-between relative px-4">
-<div class="absolute top-4 left-4 right-4 h-0.5 bg-gray-200 dark:bg-gray-700 -z-0">
-<div class="h-full w-[50%] bg-primary"></div>
+<div class="absolute top-4 left-8 right-8 h-0.5 bg-gray-200 dark:bg-gray-700 -z-0">
+<div class="h-full {{ bar_color }}" style="width: {{ bar_width }};"></div>
 </div>
 <div class="flex flex-col items-center gap-2 z-10 w-24">
 <div class="size-8 rounded-full bg-primary flex items-center justify-center text-white shadow-sm ring-4 ring-white dark:ring-surface-dark">
@@ -169,28 +203,73 @@
 </div>
 <div class="text-center">
 <p class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Submitted</p>
-<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Oct 10, 10:00 AM</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">{{ complaint['created_at'] or 'Logged' }}</p>
 </div>
 </div>
 <div class="flex flex-col items-center gap-2 z-10 w-24">
+{% if st == 'Pending' %}
 <div class="size-8 rounded-full bg-white dark:bg-surface-dark border-4 border-primary flex items-center justify-center text-primary shadow-sm ring-4 ring-white dark:ring-surface-dark">
 <div class="size-2.5 rounded-full bg-primary animate-pulse"></div>
 </div>
 <div class="text-center">
 <p class="text-xs font-bold text-primary">In Review</p>
-<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Oct 10, 02:30 PM</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Pending</p>
 </div>
+{% elif st == 'Denied' %}
+<div class="size-8 rounded-full bg-rose-500 flex items-center justify-center text-white shadow-sm ring-4 ring-white dark:ring-surface-dark">
+<span class="material-symbols-outlined text-sm">close</span>
+</div>
+<div class="text-center">
+<p class="text-xs font-bold text-rose-600">Denied</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Closed</p>
+</div>
+{% else %}
+<div class="size-8 rounded-full bg-primary flex items-center justify-center text-white shadow-sm ring-4 ring-white dark:ring-surface-dark">
+<span class="material-symbols-outlined text-sm">check</span>
+</div>
+<div class="text-center">
+<p class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Reviewed</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Done</p>
+</div>
+{% endif %}
 </div>
 <div class="flex flex-col items-center gap-2 z-10 w-24">
+{% if st == 'Accepted' %}
+<div class="size-8 rounded-full bg-white dark:bg-surface-dark border-4 border-primary flex items-center justify-center text-primary shadow-sm ring-4 ring-white dark:ring-surface-dark">
+<div class="size-2.5 rounded-full bg-primary animate-pulse"></div>
+</div>
+<div class="text-center">
+<p class="text-xs font-bold text-primary">Accepted</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">In Progress</p>
+</div>
+{% elif st == 'Completed' %}
+<div class="size-8 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-sm ring-4 ring-white dark:ring-surface-dark">
+<span class="material-symbols-outlined text-sm">check</span>
+</div>
+<div class="text-center">
+<p class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Accepted</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Done</p>
+</div>
+{% else %}
 <div class="size-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-400 shadow-sm ring-4 ring-white dark:ring-surface-dark">
 <span class="material-symbols-outlined text-sm">person</span>
 </div>
 <div class="text-center opacity-60">
-<p class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Assigned</p>
+<p class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Accepted</p>
 <p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Pending</p>
 </div>
+{% endif %}
 </div>
 <div class="flex flex-col items-center gap-2 z-10 w-24">
+{% if st == 'Completed' %}
+<div class="size-8 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-sm ring-4 ring-white dark:ring-surface-dark">
+<span class="material-symbols-outlined text-sm">task_alt</span>
+</div>
+<div class="text-center">
+<p class="text-xs font-bold text-emerald-600">Resolved</p>
+<p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Completed</p>
+</div>
+{% else %}
 <div class="size-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-400 shadow-sm ring-4 ring-white dark:ring-surface-dark">
 <span class="material-symbols-outlined text-sm">flag</span>
 </div>
@@ -198,36 +277,39 @@
 <p class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Resolved</p>
 <p class="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">Pending</p>
 </div>
+{% endif %}
 </div>
 </div>
+
+<!-- Mobile Timeline -->
 <div class="sm:hidden flex flex-col gap-0 relative pl-4 border-l-2 border-gray-200 dark:border-gray-700 ml-3">
 <div class="relative pl-6 pb-8">
 <div class="absolute -left-[9px] top-0 size-4 rounded-full bg-primary border-2 border-white dark:border-surface-dark"></div>
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Submitted</p>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Oct 10, 2023 - 10:00 AM</p>
+<p class="text-sm font-bold">Submitted</p>
+<p class="text-xs text-text-secondary-light">{{ complaint['created_at'] or 'Logged' }}</p>
 </div>
 <div class="relative pl-6 pb-8">
-<div class="absolute -left-[9px] top-0 size-4 rounded-full bg-white dark:bg-surface-dark border-4 border-primary"></div>
-<p class="text-sm font-bold text-primary">In Review</p>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Oct 10, 2023 - 02:30 PM</p>
-<p class="text-xs mt-1 text-text-main-light dark:text-text-main-dark bg-primary/10 p-2 rounded">Your complaint is currently being reviewed by the central dispatch team to assign the correct field officer.</p>
+<div class="absolute -left-[9px] top-0 size-4 rounded-full {% if st == 'Pending' %}bg-white border-4 border-primary{% elif st == 'Denied' %}bg-rose-500 border-2 border-white{% else %}bg-primary border-2 border-white{% endif %}"></div>
+<p class="text-sm font-bold {% if st == 'Pending' %}text-primary{% elif st == 'Denied' %}text-rose-600{% endif %}">
+    {% if st == 'Denied' %}Denied{% else %}In Review{% endif %}
+</p>
 </div>
-<div class="relative pl-6 pb-8 opacity-60">
-<div class="absolute -left-[9px] top-0 size-4 rounded-full bg-gray-300 dark:bg-gray-600 border-2 border-white dark:border-surface-dark"></div>
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Assigned</p>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Pending assignment</p>
+<div class="relative pl-6 pb-8 {% if st not in ['Accepted', 'Completed'] %}opacity-60{% endif %}">
+<div class="absolute -left-[9px] top-0 size-4 rounded-full {% if st == 'Accepted' %}bg-white border-4 border-primary{% elif st == 'Completed' %}bg-emerald-500 border-2 border-white{% else %}bg-gray-300 border-2 border-white{% endif %}"></div>
+<p class="text-sm font-bold {% if st == 'Accepted' %}text-primary{% endif %}">Accepted</p>
 </div>
-<div class="relative pl-6 opacity-60">
-<div class="absolute -left-[9px] top-0 size-4 rounded-full bg-gray-300 dark:bg-gray-600 border-2 border-white dark:border-surface-dark"></div>
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Resolved</p>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Estimated: 3-5 Business Days</p>
+<div class="relative pl-6 {% if st != 'Completed' %}opacity-60{% endif %}">
+<div class="absolute -left-[9px] top-0 size-4 rounded-full {% if st == 'Completed' %}bg-emerald-500 border-2 border-white{% else %}bg-gray-300 border-2 border-white{% endif %}"></div>
+<p class="text-sm font-bold {% if st == 'Completed' %}text-emerald-600{% endif %}">Resolved</p>
 </div>
 </div>
 </section>
+
+<!-- Officer Remarks & Activity -->
 <section class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark">
 <div class="flex items-center justify-between mb-6">
-<h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark">Officer Remarks &amp; Activity</h3>
-<span class="text-xs font-medium text-text-secondary-light dark:text-text-secondary-dark bg-background-light dark:bg-background-dark px-2 py-1 rounded">Latest updates</span>
+<h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark">Activity Log</h3>
+<span class="text-xs font-medium text-text-secondary-light bg-background-light dark:bg-background-dark px-2 py-1 rounded">Live status</span>
 </div>
 <div class="space-y-6">
 <div class="flex gap-4">
@@ -238,12 +320,18 @@
 <div class="w-0.5 bg-border-light dark:border-border-dark flex-1 my-2"></div>
 </div>
 <div class="flex-1 pb-4">
-<div class="flex justify-between items-start">
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Case Reviewed by Supervisor</p>
-<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark whitespace-nowrap">2 hrs ago</span>
-</div>
-<p class="text-sm text-text-secondary-light dark:text-text-secondary-dark mt-1">"Complaint verified. Forwarding to Zone 4 sanitation supervisor regarding irregular pickup schedule in Block C."</p>
-<p class="text-xs font-semibold text-text-main-light dark:text-text-main-dark mt-2">– Rajesh Kumar, Senior Supervisor</p>
+<p class="text-sm font-bold">Current Status: {{ st }}</p>
+<p class="text-sm text-text-secondary-light dark:text-text-secondary-dark mt-1">
+    {% if st == 'Completed' %}
+    Your grievance has been marked as resolved by the {{ dept }} Department.
+    {% elif st == 'Accepted' %}
+    Your complaint has been accepted by the {{ dept }} Department and is currently being worked on.
+    {% elif st == 'Denied' %}
+    Your complaint was denied after departmental review. Please contact support for more details.
+    {% else %}
+    Your complaint is awaiting review by the {{ dept }} Department.
+    {% endif %}
+</p>
 </div>
 </div>
 <div class="flex gap-4">
@@ -251,92 +339,66 @@
 <div class="size-10 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined text-lg">check_circle</span>
 </div>
-<div class="w-0.5 bg-transparent flex-1 my-2"></div>
 </div>
 <div>
-<div class="flex justify-between items-start">
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Complaint Lodged Successfully</p>
-<span class="text-xs text-text-secondary-light dark:text-text-secondary-dark whitespace-nowrap">Oct 10, 10:00 AM</span>
-</div>
-<p class="text-sm text-text-secondary-light dark:text-text-secondary-dark mt-1">System automatically generated Ticket ID #2023-IND-8921 based on voice input.</p>
+<p class="text-sm font-bold">Complaint Lodged Successfully</p>
+<p class="text-sm text-text-secondary-light dark:text-text-secondary-dark mt-1">System generated Ticket ID #{{ complaint['ref_id'] }} on {{ complaint['created_at'] or 'submission' }}.</p>
 </div>
 </div>
 </div>
 </section>
 </div>
+
+<!-- Right Sidebar -->
 <div class="lg:col-span-1 flex flex-col gap-6">
 <div class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark">
 <h3 class="text-sm uppercase tracking-wide font-bold text-text-secondary-light dark:text-text-secondary-dark mb-4">Quick Actions</h3>
 <div class="flex flex-col gap-3">
-    <a href="{{ url_for('feedback') }}" class="w-full">
-        <button class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors shadow-sm">
-            <span class="material-symbols-outlined">add_comment</span>
-            Feedback
-        </button>
-    </a>
-<button class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-text-main-light dark:text-text-main-dark font-semibold rounded-lg hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors">
-<span class="material-symbols-outlined">receipt_long</span>
-                            Download Receipt
-                        </button>
+<a href="{{ url_for('feedback') }}" class="w-full">
+<button type="button" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-primary text-white font-bold rounded-lg hover:bg-primary-hover transition-colors shadow-sm">
+<span class="material-symbols-outlined">add_comment</span>
+Feedback
+</button>
+</a>
+<a href="{{ url_for('dashboard') }}" class="w-full">
+<button type="button" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-text-main-light dark:text-text-main-dark font-semibold rounded-lg hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+Back to Dashboard
+</button>
+</a>
 </div>
 </div>
+
 <div class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark">
 <div class="flex items-center gap-2 mb-4">
 <span class="material-symbols-outlined text-primary">badge</span>
-<h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark">Assigned Officer</h3>
+<h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark">Assigned Department</h3>
 </div>
 <div class="flex items-center gap-4 mb-4">
-<div class="size-12 rounded-full bg-gray-200 dark:bg-gray-700 bg-center bg-cover" data-alt="Officer portrait" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCYBdq2H_JnrBbYTMFw8zJPqHd6Sa-NH5NW1Us1xxlIbCfbYaXrbx-MCKglwP-jtvoRXMr4YzqtIebIRzmEA2u308du9jIfYH2jE_QGa2V9Ze1sRr6VOfZQQ0LYHaS6w5qFqnfEHlWJf7F5NPYfBybjYTLO32lwt6yC0tsZsUURDtaMej1RtYEpAuiVr6MpyNRaapuLGDUtAoSmI7Zcjksr3hlgdqkAGMPuKTSc37fDpW4Jk4LaA33HKRkZGndWxQHrqkpm6qGCKpA");'></div>
+<div class="size-12 rounded-full bg-blue-100 dark:bg-blue-900/30 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">domain</span>
+</div>
 <div>
-<p class="font-bold text-text-main-light dark:text-text-main-dark">Pending Assignment</p>
-<p class="text-sm text-text-secondary-light dark:text-text-secondary-dark">Zone 4 Sanitation Dept.</p>
+<p class="font-bold text-text-main-light dark:text-text-main-dark">{{ dept if 'Department' in dept else dept ~ ' Department' }}</p>
+<p class="text-sm text-text-secondary-light dark:text-text-secondary-dark">Status: {{ st }}</p>
 </div>
 </div>
-<div class="text-sm text-text-secondary-light dark:text-text-secondary-dark bg-blue-50 dark:bg-slate-800 p-3 rounded-lg border border-border-light dark:border-border-dark">
-<p class="flex items-center gap-2 mb-2">
-<span class="material-symbols-outlined text-base">call</span>
-<span class="opacity-60">Not available yet</span>
-</p>
-<p class="flex items-center gap-2">
-<span class="material-symbols-outlined text-base">mail</span>
-<span class="opacity-60">Not available yet</span>
-</p>
-</div>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark mt-4">Contact details will be available once an officer accepts the ticket.</p>
-</div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-0 shadow-sm border border-border-light dark:border-border-dark overflow-hidden">
-<div class="p-4 border-b border-border-light dark:border-border-dark flex justify-between items-center">
-<h3 class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Complaint Location</h3>
-<button class="text-primary text-xs font-bold uppercase hover:underline">View Full Map</button>
-</div>
-<div class="h-48 bg-gray-200 w-full bg-cover bg-center relative" data-alt="Map view of North Delhi area showing complaint location" data-location="North Delhi" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAPr87WD7clcwDKswRiI5lPWZeJRpU_7_1PL3ce8xIIZMTXiWNF_xj_tRJlQWl9kCF2ywVbEi5YbspH7wxVWPbdTH36tZlmVSfY2oX-D_tBDTGOSrL0d5Rmed6mwPqjERI8Je6cVKKfEavGB4D4OeHc3K74h_dCGK8erayHNgCZVSsrq79jQFMxBDdg4Gn8qFZ_e5iAFtZh9mddtpSwhANYxjVgBiuDFkERiWxVVIaTpBcZYW8z_ApOIKlQHMKY7SEcLpVhAp7WRnI");'>
-<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-<span class="material-symbols-outlined text-red-600 text-4xl drop-shadow-md">location_on</span>
-</div>
-</div>
-<div class="p-4 bg-background-light dark:bg-background-dark">
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark mb-1">Detected Location:</p>
-<p class="text-sm font-medium text-text-main-light dark:text-text-main-dark">Block C, Sector 15, Rohini, North Delhi</p>
-</div>
-</div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-6 shadow-sm border border-border-light dark:border-border-dark">
-<h3 class="text-sm uppercase tracking-wide font-bold text-text-secondary-light dark:text-text-secondary-dark mb-4">Similar Nearby</h3>
-<div class="flex flex-col gap-4">
-<a class="group block" href="#">
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark group-hover:text-primary transition-colors">Street Light Malfunction</p>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Block B • 2 days ago</p>
-</a>
-<div class="h-px bg-border-light dark:border-border-dark"></div>
-<a class="group block" href="#">
-<p class="text-sm font-bold text-text-main-light dark:text-text-main-dark group-hover:text-primary transition-colors">Water Logged Road</p>
-<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Sector 14 Main Rd • 5 days ago</p>
-</a>
+<p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Updates from the government portal appear here automatically when you refresh this page.</p>
 </div>
 </div>
 </div>
+
+{% else %}
+<div class="rounded-xl bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark p-12 text-center shadow-sm">
+    <span class="material-symbols-outlined text-5xl text-primary mb-3">manage_search</span>
+    <h2 class="text-xl font-bold mb-1">Track Your Complaint</h2>
+    <p class="text-sm text-text-secondary-light dark:text-text-secondary-dark">Enter your reference ID (e.g. <strong>IND-26-6607</strong>) in the search box above to view live status updates.</p>
 </div>
+{% endif %}
+
 </div>
 </main>
+
 <footer class="border-t border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark py-8 px-10 mt-auto">
 <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
 <div class="flex gap-6">
