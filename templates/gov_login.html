@@ -4,8 +4,8 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Official Portal Login | नैत्रम्</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
@@ -78,63 +78,53 @@
 </div>
 <div class="bg-white dark:bg-slate-900 shadow-xl rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
 <div class="p-8">
-<div class="mb-8 flex flex-col items-center gap-3">
+<div class="mb-6 flex flex-col items-center gap-3">
 <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
 <span class="material-symbols-outlined text-primary text-3xl" data-icon="lock_open">lock_open</span>
 </div>
 <h3 class="text-lg font-bold text-[#0d141b] dark:text-white">Department Access</h3>
 <p class="text-slate-500 dark:text-slate-400 text-sm text-center">Enter your credentials to access the administrative portal</p>
 </div>
-<form class="space-y-5">
+
+{% if error %}
+<div class="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300 flex items-center gap-2">
+    <span class="material-symbols-outlined text-base">error</span>
+    <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('gov.gov_login') }}" class="space-y-5">
 <div class="flex flex-col gap-2">
 <label class="text-[#0d141b] dark:text-slate-200 text-sm font-semibold leading-normal flex items-center gap-2">
 <span class="material-symbols-outlined text-xs" data-icon="person">person</span>
-                                Department ID / Mail ID
-                            </label>
-<input class="form-input flex w-full rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary h-12 placeholder:text-[#4c739a]/60 p-[15px] text-base font-normal transition-all" placeholder="e.g. admin@dept.gov.in" type="text"/>
+Department ID / Mail ID
+</label>
+<input name="email" value="{{ email }}" required class="form-input flex w-full rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary h-12 placeholder:text-[#4c739a]/60 p-[15px] text-base font-normal transition-all" placeholder="e.g. admin@dept.gov.in" type="email"/>
 </div>
 <div class="flex flex-col gap-2">
 <label class="text-[#0d141b] dark:text-slate-200 text-sm font-semibold leading-normal flex items-center gap-2">
 <span class="material-symbols-outlined text-xs" data-icon="key">key</span>
-                                Password
-                            </label>
+Password
+</label>
 <div class="relative">
-<input class="form-input flex w-full rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary h-12 placeholder:text-[#4c739a]/60 p-[15px] text-base font-normal transition-all" placeholder="••••••••" type="password"/>
-<button class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary" type="button">
-<span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span>
+<input id="gov-password" name="password" required class="form-input flex w-full rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary h-12 placeholder:text-[#4c739a]/60 p-[15px] pr-11 text-base font-normal transition-all" placeholder="••••••••" type="password"/>
+<button onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary" type="button" aria-label="Toggle password visibility">
+<span id="eye-icon" class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span>
 </button>
 </div>
 </div>
-<div class="flex flex-col gap-2">
-<label class="text-[#0d141b] dark:text-slate-200 text-sm font-semibold leading-normal flex items-center gap-2">
-<span class="material-symbols-outlined text-xs" data-icon="account_balance">account_balance</span>
-                                Department Selector
-                            </label>
-<select class="form-select flex w-full rounded-lg text-[#0d141b] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#cfdbe7] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary h-12 p-[10px] text-base font-normal transition-all appearance-none">
-<option disabled="" selected="" value="">Select Category</option>
-        <option value="water">Water Supply Department</option>
-        <option value="pwd">Public Works Department (PWD)</option>
-        <option value="electricity">Electricity Distribution Department</option>
-        <option value="sanitation">Municipal Sanitation Department</option>
-        <option value="waste">Solid Waste Management Department</option>
-        <option value="drainage">Drainage and Sewerage Department</option>
-        <option value="lighting">Street Lighting Department</option>
-        <option value="police">Police Department</option>
-        <option value="fire">Fire and Emergency Services</option>
-        <option value="health">Health and Family Welfare Department</option>
-</select>
-</div>
-<a href="{{ url_for('gov_dashboard') }}" class="block w-full">
-<button class="mt-6 w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20" type="button">
+<div class="pt-2">
+<button class="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20" type="submit">
 <span>Login to Portal</span>
 <span class="material-symbols-outlined text-xl" data-icon="login">login</span>
 </button>
-</a>
+</div>
 </form>
+
 <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
 <p class="text-slate-500 dark:text-slate-400 text-sm">
-                            New Department? 
-                            <a class="text-primary font-bold hover:underline ml-1" href="{{ url_for('gov_signup') }}">Sign Up</a>
+New Department?
+<a class="text-primary font-bold hover:underline ml-1" href="{{ url_for('gov.gov_signup') }}">Sign Up</a>
 </p>
 </div>
 </div>
@@ -142,8 +132,8 @@
 <div class="mt-6 flex justify-between px-2">
 <a class="text-xs font-medium text-[#4c739a] hover:text-primary flex items-center gap-1" href="#">
 <span class="material-symbols-outlined text-sm" data-icon="help_outline">help_outline</span>
-                    Need help logging in?
-                </a>
+Need help logging in?
+</a>
 <a class="text-xs font-medium text-[#4c739a] hover:text-primary" href="#">Forgot Password?</a>
 </div>
 </div>
@@ -151,8 +141,8 @@
 <footer class="mt-auto py-8 px-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark/50">
 <div class="max-w-[960px] mx-auto text-center space-y-2">
 <p class="text-[#4c739a] dark:text-slate-500 text-sm font-medium">
-                © 2026 नैत्रम् Portal. All rights reserved.
-            </p>
+© 2026 नैत्रम् Portal. All rights reserved.
+</p>
 <div class="flex items-center justify-center gap-2 text-slate-400 dark:text-slate-600 text-xs">
 <span class="material-symbols-outlined text-xs" data-icon="verified">verified</span>
 <span>A Government of India Initiative</span>
@@ -165,5 +155,17 @@
 </div>
 </footer>
 </div>
-
+<script>
+function togglePassword() {
+    const input = document.getElementById('gov-password');
+    const icon = document.getElementById('eye-icon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+    } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+    }
+}
+</script>
 </body></html>

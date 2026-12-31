@@ -4,8 +4,8 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>नैत्रम् Portal - New Complaints List</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
@@ -34,8 +34,8 @@
             font-family: 'Public Sans', sans-serif;
         }
         .card-hover:hover {
-            transform: translateY(-4px);
-            transition: all 0.3s ease;
+            transform: translateY(-2px);
+            transition: all 0.25s ease;
         }
         .logo-brush-orange { fill: #FF9933; }
         .logo-brush-green { fill: #138808; }
@@ -43,7 +43,12 @@
     </style>
 </head>
 <body class="bg-background-light dark:bg-background-dark font-display flex flex-col min-h-screen">
-<header class="sticky top-0 z-50 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="w-full h-1.5 flex sticky top-0 z-50">
+    <div class="flex-1 bg-[#FF9933]"></div>
+    <div class="flex-1 bg-white"></div>
+    <div class="flex-1 bg-[#138808]"></div>
+</div>
+<header class="sticky top-1.5 z-50 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
 <div class="max-w-[1440px] mx-auto px-6 h-20 flex items-center justify-between">
 <div class="flex items-center gap-4">
 <div class="flex items-center">
@@ -83,17 +88,21 @@
 </svg>
 </div>
 </div>
-<div class="ml-3">
-<h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight leading-none">नैत्रम्</h1>
+<div class="ml-3 flex flex-col">
+    <div class="flex items-center gap-2">
+        <h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight leading-none">नैत्रम्</h1>
+       
+    </div>
+    <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">Government Department Administration</span>
 </div>
 </div>
 <div class="h-8 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
 <nav class="hidden md:flex items-center gap-6">
-<a class="text-sm font-semibold text-primary" href="{{ url_for('gov_dashboard') }}">Dashboard</a>
+<a class="text-sm font-semibold text-primary hover:underline flex items-center gap-1" href="{{ url_for('gov.gov_dashboard') }}">
+    <span class="material-symbols-outlined !text-[18px]">dashboard</span>
+    Dashboard
+</a>
 </nav>
-</div>
-<div class="flex items-center gap-6">
-<div class="hidden lg:flex flex-col items-end">
 </div>
 <div class="flex items-center gap-3">
 <button class="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
@@ -104,102 +113,83 @@
 </div>
 </div>
 </div>
-</div>
 </header>
-<main class="flex-1 max-w-[1440px] mx-auto w-full flex flex-col overflow-hidden">
-<section class="w-full flex flex-col bg-white dark:bg-slate-900/50 min-h-full">
-<div class="p-8 border-b border-slate-100 dark:border-slate-800 flex justify-between items-end bg-white dark:bg-slate-900">
+<main class="flex-1 max-w-[1440px] mx-auto w-full flex flex-col">
+<section class="w-full flex flex-col flex-1">
+<div class="px-6 md:px-10 py-8 border-b border-slate-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 bg-white dark:bg-slate-900">
 <div>
+<div class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-[11px] font-semibold text-[#000080] dark:text-blue-300 mb-2">
+    <span class="material-symbols-outlined !text-sm text-[#138808]">shield</span>
+    Incoming Grievance Queue
+</div>
 <h2 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">New Complaints</h2>
 <p class="text-slate-500 dark:text-slate-400 mt-1">Review and manage incoming citizen grievances with inline quick actions.</p>
 </div>
 <div class="flex gap-4 items-center">
-<div class="flex flex-col items-end mr-4 border-r border-slate-200 dark:border-slate-700 pr-6">
+<span class="inline-flex items-center gap-1.5 bg-primary/10 text-primary text-xs font-bold px-4 py-2 rounded-full border border-primary/20 shadow-sm">
+    <span class="h-2 w-2 rounded-full bg-primary animate-pulse"></span>
+    {{ count }} PENDING {{ 'COMPLAINT' if count == 1 else 'COMPLAINTS' }}
+</span>
 </div>
-<span class="bg-primary/10 text-primary text-xs font-bold px-4 py-2 rounded-full border border-primary/20">42 PENDING COMPLAINTS</span>
 </div>
-</div>
-<div class="flex-1 overflow-y-auto p-8 space-y-4 scrollbar-hide">
+<div class="flex-1 p-6 md:p-10 space-y-5">
     {% for complaint in complaints %}
-    <div class="group flex items-center p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:shadow-md transition-all">
-        <div class="flex-1 pr-8">
-            <div class="flex justify-between items-start mb-2">
-                <h3 class="text-xl font-bold text-slate-900 dark:text-white">Citizen Report #{{ complaint[0] }}</h3>
-                <span class="text-xs font-medium text-slate-400">Received via Naitram AI</span>
+    <div class="group card-hover flex flex-col md:flex-row md:items-center p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 border-l-4 border-l-primary rounded-xl shadow-sm hover:shadow-md transition-all gap-6">
+        <div class="flex-1">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Citizen Report #{{ complaint[0] }}</h3>
+                    <span class="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary text-[11px] font-bold rounded-full border border-primary/20 uppercase tracking-wide">
+                        <span class="material-symbols-outlined !text-[14px]">domain</span>
+                        {{ complaint[2] }}
+                    </span>
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60 px-2.5 py-1 rounded-full">
+                    <span class="material-symbols-outlined !text-[14px] text-primary">smart_toy</span>
+                    Received via Naitram AI
+                </span>
             </div>
-            
-            <span class="inline-block px-3 py-1 mb-2 bg-primary/10 text-primary text-[10px] font-bold rounded-full border border-primary/20 uppercase">
-                {{ complaint[2] }}
-            </span>
 
-            <p class="text-slate-600 dark:text-slate-400 text-base leading-relaxed mb-4">
+            <p class="text-slate-600 dark:text-slate-300 text-base leading-relaxed mb-4">
                 {{ complaint[1] }}
             </p>
 
-            <div class="flex items-center gap-2 text-slate-500">
-                <span class="material-symbols-outlined text-lg">location_on</span>
+            <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                <span class="material-symbols-outlined !text-lg text-slate-400">location_on</span>
                 <span class="text-xs font-bold uppercase tracking-wider">India</span>
             </div>
         </div>
 
-        <div class="flex gap-3 shrink-0">
-            <form action="{{ url_for('update_status', id=complaint[0], status='Accepted') }}" method="POST">
-                <button type="submit" class="...">
+        <div class="flex gap-3 shrink-0 md:border-l md:border-slate-100 dark:md:border-slate-700 md:pl-6">
+            <form action="{{ url_for('gov.update_status', id=complaint[0], status='Accepted') }}" method="POST">
+                <button type="submit" class="flex flex-col items-center justify-center w-24 h-24 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-200 dark:border-emerald-800 hover:border-emerald-600 rounded-xl shadow-sm transition-all">
                     <span class="material-symbols-outlined text-2xl mb-1">check_circle</span>
                     <span class="text-xs font-black tracking-widest uppercase">Accept</span>
                 </button>
             </form>
-            <form action="{{ url_for('update_status', id=complaint[0], status='Denied') }}" method="POST">
-                <button type="submit" class="flex flex-col items-center justify-center w-24 h-24 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl transition-all">
-                    <span class="material-symbols-outlined text-2xl mb-1">history_toggle_off</span>
+            <form action="{{ url_for('gov.update_status', id=complaint[0], status='Denied') }}" method="POST">
+                <button type="submit" class="flex flex-col items-center justify-center w-24 h-24 bg-slate-50 dark:bg-slate-800 hover:bg-rose-600 text-slate-500 dark:text-slate-400 hover:text-white border border-slate-200 dark:border-slate-700 hover:border-rose-600 rounded-xl shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-2xl mb-1">cancel</span>
                     <span class="text-xs font-bold tracking-widest uppercase">Deny</span>
                 </button>
             </form>
         </div>
     </div>
-    {% endfor %}
+    {% else %}
+    <div class="flex flex-col items-center justify-center py-20 text-center bg-white dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">
+        <span class="material-symbols-outlined !text-5xl text-slate-300 dark:text-slate-600 mb-3">inbox</span>
+        <h3 class="text-lg font-bold text-slate-700 dark:text-slate-200">No Pending Complaints</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">All incoming citizen reports have been reviewed.</p>
     </div>
-<div class="group flex items-center p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:shadow-md transition-all">
-
-<div class="flex gap-3 shrink-0">
-<button class="flex flex-col items-center justify-center w-24 h-24 bg-white dark:bg-slate-800 hover:bg-success/10 text-slate-400 hover:text-success border border-slate-200 dark:border-slate-700 hover:border-success/50 rounded-xl transition-all">
-<span class="material-symbols-outlined text-2xl mb-1">check_circle</span>
-<span class="text-xs font-black tracking-widest uppercase">Yes</span>
-</button>
-<button class="flex flex-col items-center justify-center w-24 h-24 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl transition-all">
-<span class="material-symbols-outlined text-2xl mb-1">history_toggle_off</span>
-<span class="text-xs font-bold tracking-widest uppercase">Deny</span>
-</button>
-</div>
-</div>
-<div class="group flex items-center p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:shadow-md transition-all">
-<div class="flex-1 pr-8">
-
-
-</div>
-<div class="flex gap-3 shrink-0">
-<button class="flex flex-col items-center justify-center w-24 h-24 bg-white dark:bg-slate-800 hover:bg-success/10 text-slate-400 hover:text-success border border-slate-200 dark:border-slate-700 hover:border-success/50 rounded-xl transition-all">
-<span class="material-symbols-outlined text-2xl mb-1">check_circle</span>
-<span class="text-xs font-black tracking-widest uppercase">Yes</span>
-</button>
-<button class="flex flex-col items-center justify-center w-24 h-24 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl transition-all">
-<span class="material-symbols-outlined text-2xl mb-1">history_toggle_off</span>
-<span class="text-xs font-bold tracking-widest uppercase">Deny</span>
-</button>
-</div>
-</div>
+    {% endfor %}
 </div>
 </section>
 </main>
-<footer class="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 px-6">
-<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 dark:text-slate-400 text-sm">
-<div class="flex items-center gap-4">
-<div class="h-4 w-px bg-slate-200 dark:bg-slate-700"></div>
-</div>
-<div class="flex items-center gap-2">
-<div class="h-1.5 w-1.5 rounded-full bg-success"></div>
-</div>
-<div class="flex gap-6 font-medium">
+<footer class="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 px-6 mt-auto">
+<div class="max-w-[1440px] mx-auto text-center">
+<div class="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined !text-base text-[#000080] dark:text-blue-400">account_balance</span>
+<span class="text-xs font-semibold tracking-wide uppercase">Official Government Redressal Portal • नैत्रम्</span>
 </div>
 </div>
 </footer>

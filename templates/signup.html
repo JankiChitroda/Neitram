@@ -3,8 +3,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>नैत्रम् - Login / Sign Up</title>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
         tailwind.config = {
@@ -97,7 +97,7 @@
 <div class="bg-green-500 rounded-full p-0.5 flex items-center justify-center">
 <span class="material-symbols-outlined text-[16px] text-white font-bold">check</span>
 </div>
-<span>10,000+ Voices Heard &amp; Resolved</span>
+<span>10,000+ Voices Heard & Resolved</span>
 </div>
 </div>
 </div>
@@ -148,35 +148,80 @@
 <h2 class="text-2xl font-bold text-blue-900 dark:text-white sm:text-3xl tracking-tight">Sign Up</h2>
 <p class="mt-2 text-sm text-muted-light dark:text-muted-dark">Join the platform. Verify details to proceed.</p>
 </div>
-<form method="POST" class="flex flex-col gap-6">
-    <div class="flex flex-col gap-5">
+
+{% if error %}
+<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+    {{ error }}
+</div>
+{% endif %}
+{% if success %}
+<div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">
+    {{ success }}
+</div>
+{% endif %}
+
+<form method="POST" class="flex flex-col gap-5">
+    <div class="flex flex-col gap-4">
+        <!-- Email (editable on step 'email', locked on steps 'otp' & 'password') -->
         <div class="flex flex-col gap-2">
             <label class="text-sm font-semibold text-blue-800 dark:text-blue-200">Email</label>
             <div class="flex rounded-lg border border-blue-200 bg-blue-50/30 dark:bg-slate-800 dark:border-slate-600 overflow-hidden transition-all group focus-within:ring-2 focus-within:ring-blue-500/20">
-                <input name="email" type="email" value="{{ email if email else '' }}" placeholder="Enter your Gmail" required 
+                <input name="email" type="email" value="{{ email if email else '' }}" placeholder="Enter your Gmail"
+                       {% if step != 'email' %}readonly{% endif %} required
                        class="w-full border-none bg-transparent px-4 py-3 text-base text-blue-900 dark:text-white font-semibold focus:ring-0"/>
             </div>
         </div>
 
-        {% if not show_otp %}
-        <button type="submit" class="group mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-800 text-white font-bold text-lg shadow-blue-glow">
+        {% if step == 'email' %}
+        <!-- Send OTP -->
+        <button type="submit" name="action" value="send_otp"
+                class="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-100 text-primary dark:bg-slate-800 dark:text-blue-200 font-bold text-sm hover:bg-blue-200 transition-all">
             <span>Send OTP</span>
-            <span class="material-symbols-outlined text-[24px]">arrow_forward</span>
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
         </button>
         {% endif %}
 
-        {% if show_otp %}
-        <div class="flex flex-col gap-3 animate-in fade-in slide-in-from-top-4">
-            <div class="relative group">
-                <input name="otp" autocomplete="one-time-code" autofocus maxlength="6" placeholder="000000" type="text"
-                       class="w-full rounded-lg border-2 border-blue-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-4 text-center text-2xl font-bold tracking-[0.6em] text-blue-900 dark:text-white focus:border-primary outline-none shadow-sm"/>
-            </div>
-            
-            <button type="submit" class="group mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-800 text-white font-bold text-lg shadow-blue-glow">
-                <span>Verify & Proceed</span>
-                <span class="material-symbols-outlined text-[24px]">check_circle</span>
-            </button>
+        {% if step == 'otp' %}
+        <!-- Enter OTP -->
+        <div class="flex flex-col gap-2">
+            <label class="text-sm font-semibold text-blue-800 dark:text-blue-200">Enter OTP</label>
+            <input name="otp" autocomplete="one-time-code" autofocus maxlength="6" placeholder="000000" type="text" required
+                   class="w-full rounded-lg border-2 border-blue-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-3.5 text-center text-2xl font-bold tracking-[0.6em] text-blue-900 dark:text-white focus:border-primary outline-none shadow-sm"/>
         </div>
+
+        <!-- Verify OTP -->
+        <button type="submit" name="action" value="verify_otp"
+                class="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-100 text-primary dark:bg-slate-800 dark:text-blue-200 font-bold text-sm hover:bg-blue-200 transition-all">
+            <span>Verify OTP</span>
+            <span class="material-symbols-outlined text-[20px]">verified</span>
+        </button>
+        {% endif %}
+
+        {% if step == 'password' %}
+        <!-- Set Password -->
+        <div class="flex flex-col gap-2">
+            <label class="text-sm font-semibold text-blue-800 dark:text-blue-200">Set Password</label>
+            <div class="flex rounded-lg border border-blue-200 bg-blue-50/30 dark:bg-slate-800 dark:border-slate-600 overflow-hidden transition-all group focus-within:ring-2 focus-within:ring-blue-500/20">
+                <input name="password" type="password" placeholder="Create a password" required
+                       class="w-full border-none bg-transparent px-4 py-3 text-base text-blue-900 dark:text-white font-semibold focus:ring-0"/>
+            </div>
+        </div>
+
+        <!-- Verify Password -->
+        <div class="flex flex-col gap-2">
+            <label class="text-sm font-semibold text-blue-800 dark:text-blue-200">Verify Password</label>
+            <div class="flex rounded-lg border border-blue-200 bg-blue-50/30 dark:bg-slate-800 dark:border-slate-600 overflow-hidden transition-all group focus-within:ring-2 focus-within:ring-blue-500/20">
+                <input name="confirm_password" type="password" placeholder="Re-enter your password" required
+                       class="w-full border-none bg-transparent px-4 py-3 text-base text-blue-900 dark:text-white font-semibold focus:ring-0"/>
+            </div>
+        </div>
+
+        <!-- Create Account / Sign Up Submit -->
+        <button type="submit" name="action" value="register"
+                class="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-800 text-white font-bold text-lg shadow-blue-glow">
+            <span>Create Account</span>
+            <span class="material-symbols-outlined text-[24px]">check_circle</span>
+        </button>
         {% endif %}
     </div>
 </form>

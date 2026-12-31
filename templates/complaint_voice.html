@@ -29,7 +29,7 @@
         }
     </script>
 </head>
-<body class="bg-background-light dark:bg-background-dark font-display antialiased min-h-screen flex flex-col overflow-hidden text-slate-900 dark:text-white transition-colors duration-200">
+<body class="bg-background-light dark:bg-background-dark font-display antialiased min-h-screen flex flex-col overflow-y-auto text-slate-900 dark:text-white transition-colors duration-200">
 <header class="flex items-center justify-between border-b border-solid border-blue-100 dark:border-white/10 px-6 py-4 lg:px-10 bg-surface-light dark:bg-surface-dark transition-colors duration-200">
 <div class="flex items-center gap-3">
 <div class="flex items-center justify-center">
@@ -121,6 +121,7 @@
     let mediaRecorder;
     let audioChunks = [];
     let isRecording = false;
+    let activeStream = null;
 
     const micButton = document.getElementById('micButton');
     const doneButton = document.getElementById('doneButton');
@@ -128,19 +129,24 @@
 
     async function startRecording() {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream);
-            
+            activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(activeStream);
+
             mediaRecorder.ondataavailable = (event) => {
                 if (event.data.size > 0) audioChunks.push(event.data);
             };
 
             mediaRecorder.onstop = async () => {
                 headerStatus.innerText = "Transcribing your voice... Please wait.";
-                
-                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+
+                // Release microphone indicator
+                if (activeStream) {
+                    activeStream.getTracks().forEach(track => track.stop());
+                }
+
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                 const formData = new FormData();
-                formData.append('audio_data', audioBlob);
+                formData.append('audio_data', audioBlob, 'raw_audio.webm');
 
                 try {
                     const response = await fetch('/process-voice', {
@@ -148,18 +154,30 @@
                         body: formData
                     });
                     const data = await response.json();
-                    
-                    // Redirect using the text from Python
-                    window.location.href = `/complaint-summary?text=${encodeURIComponent(data.transcript)}`;
+
+                    if (!response.ok || data.error) {
+                        headerStatus.innerText = data.error || "Could not hear you. Tap the mic and try again.";
+                        return;
+                    }
+
+                    // Redirect with transcript, original text, category, and priority
+                    const params = new URLSearchParams({
+                        text: data.transcript || "",
+                        original: data.original || "",
+                        category: data.category || "General",
+                        priority: data.priority || "Standard"
+                    });
+                    window.location.href = `/complaint-summary?${params.toString()}`;
                 } catch (err) {
                     console.error("Fetch error:", err);
-                    headerStatus.innerText = "Error sending audio to server.";
+                    headerStatus.innerText = "Error sending audio to server. Please try again.";
                 }
             };
 
             mediaRecorder.start();
             isRecording = true;
             micButton.classList.add('animate-pulse');
+            headerStatus.innerText = "Listening... Tap mic or Done when finished.";
             console.log("Recorder is now ACTIVE");
         } catch (err) {
             alert("Microphone access denied. Please allow it in browser settings.");
